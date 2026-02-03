@@ -1,82 +1,71 @@
-from flask import Blueprint, request, Response
+from flask import Blueprint, request, jsonify, Response
+import json
 from core.intent_router import detect_intent
-from core.fact_resolver import *
-from core.response_builder import article_block
-from rag.retriever import retrieve_relevant_provisions
+from core.fact_resolver import (
+    get_article,
+    get_article_range,
+    list_articles_in_part,
+    count_articles_in_part
+)
 from rag.ollama_streamer import stream_llm_answer
 
 ask_bp = Blueprint("ask", __name__)
 
-@ask_bp.route("/api/ask/stream", methods=["GET"])
-def ask_stream():
-    q = request.args.get("question","").strip()
+# -----------------------------
+# 1️⃣ ARTICLE / FULL TEXT (DB)
+# -----------------------------
+@ask_bp.route("/api/article", methods=["GET"])
+def get_article_data():
+    q = request.args.get("question", "").strip()
     intent = detect_intent(q)
 
-    def stream(text):
-        yield "data: Thinking...\n\n"
-        yield f"data: {text}\n\n"
-        yield "data: [DONE]\n\n"
-
-    # -------- ARTICLE SINGLE --------
     if intent["type"] == "ARTICLE_SINGLE":
         art = get_article(intent["article"])
         if not art:
-            return Response(stream(f"Article {intent['article']} does not exist."),
-                            mimetype="text/event-stream")
+            return jsonify({"error": "Article not found"}), 404
+        return jsonify({"articles": [art]})
 
-        def gen():
-            yield "data: Thinking...\n\n"
-            yield f"data: {article_block(art)}\n\n"
-            for t in stream_llm_answer(q, [art]):
-                yield f"data: {t}\n\n"
-
-        return Response(gen(), mimetype="text/event-stream")
-
-    # -------- RANGE --------
     if intent["type"] == "ARTICLE_RANGE":
-        rows = get_article_range(intent["start"], intent["end"])
-        if not rows:
-            return Response(stream("No articles found."),
-                            mimetype="text/event-stream")
+        return jsonify({"articles": get_article_range(intent["start"], intent["end"])})
 
-        def gen():
-            yield "data: Thinking...\n\n"
-            for r in rows:
-                yield f"data: {article_block(r)}\n\n"
-                for t in stream_llm_answer(q, [r]):
-                    yield f"data: {t}\n\n"
-
-        return Response(gen(), mimetype="text/event-stream")
-
-    # -------- PART COUNT --------
-    if intent["type"] == "PART_COUNT":
-        c = count_articles_in_part(intent["part"])
-        return Response(stream(
-            f"There are {c} articles in Part {intent['part']} of the Constitution of India."
-        ), mimetype="text/event-stream")
-
-    # -------- PART LIST --------
     if intent["type"] == "PART_LIST":
-        rows = list_articles_in_part(intent["part"])
+        return jsonify({"articles": list_articles_in_part(intent["part"])})
 
-        def gen():
-            yield "data: Thinking...\n\n"
-            for r in rows:
-                yield f"data: {article_block(r)}\n\n"
-                for t in stream_llm_answer(q, [r]):
-                    yield f"data: {t}\n\n"
+    if intent["type"] == "PART_COUNT":
+        return jsonify({
+            "meta": {
+                "type": "PART_COUNT",
+                "count": count_articles_in_part(intent["part"])
+            }
+        })
 
-        return Response(gen(), mimetype="text/event-stream")
+    return jsonify({"error": "Unsupported query"}), 400
 
-    # -------- ANALYTICAL --------
-    provs = retrieve_relevant_provisions(q)
-    if not provs:
-        return Response(stream("No relevant provisions found."),
-                        mimetype="text/event-stream")
+
+# -----------------------------
+# 2️⃣ EXPLANATION (SSE – GET)
+# -----------------------------
+@ask_bp.route("/api/explain/stream", methods=["GET"])
+def explain_stream():
+    question = request.args.get("question")
+    articles_json = request.args.get("articles")
+
+    articles_raw = json.loads(articles_json)
+
+    # ✅ NORMALIZE UI → LLM FORMAT
+    provisions = []
+    for a in articles_raw:
+        provisions.append({
+            "provision_number": a["article"]["number"],
+            "provision_title": a["article"]["title"],
+            "full_text": a["full_text"]
+        })
 
     def gen():
-        yield "data: Thinking...\n\n"
-        for t in stream_llm_answer(q, provs):
-            yield f"data: {t}\n\n"
+        for token in stream_llm_answer(question, provisions):
+            yield f"data: {token}\n\n"
+        yield "data: [DONE]\n\n"
 
     return Response(gen(), mimetype="text/event-stream")
+
+

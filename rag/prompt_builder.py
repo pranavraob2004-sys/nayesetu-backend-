@@ -1,27 +1,31 @@
-def build_prompt(question: str, provisions: list[dict]) -> str:
-    blocks = []
+def build_prompt(question: str, provisions: list) -> str:
+    context_blocks = []
 
     for p in provisions:
-        blocks.append(f"""
-Article {p['provision_number']} – {p['provision_title']}
-Status: {p['status']}
-Part: {p['unit_number']} – {p['unit_title']}
+        context_blocks.append(f"""
+Article {p['provision_number']}: {p['provision_title']}
 
-Text:
+FULL TEXT (for context only, do not repeat):
 {p['full_text']}
 """)
 
-    context = "\n\n".join(blocks)
+    context = "\n\n".join(context_blocks)
 
     return f"""
-You are an Indian constitutional law assistant.
+You are an AI legal assistant explaining the Constitution of India.
 
-Use ONLY the text below as legal authority.
-Do NOT alter or rewrite the legal text.
-Explain the meaning in simple language.
+STRICT RULES:
+- Do NOT repeat or paraphrase the article text.
+- Do NOT restate clauses verbatim.
+- Do NOT invent legal content.
+- Explain the meaning in clear, simple terms.
+- Assume the reader is an informed citizen or law student.
 
+Context:
 {context}
 
-User question:
+User Question:
 {question}
+
+Provide ONLY the explanation.
 """

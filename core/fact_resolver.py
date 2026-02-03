@@ -1,4 +1,5 @@
 from db import get_db
+from rag.normalizer import normalize_provision
 
 ROMAN_MAP = {
     1:"I",2:"II",3:"III",4:"IV",5:"V",6:"VI",7:"VII",8:"VIII",9:"IX",10:"X",
@@ -32,7 +33,9 @@ def get_article(article_no: str):
 
     row = cur.fetchone()
     cur.close()
-    return row
+
+    return normalize_provision(row) if row else None
+
 
 # ---------------- RANGE ----------------
 
@@ -50,17 +53,19 @@ def get_article_range(start: int, end: int):
             su.unit_title
         FROM provisions p
         JOIN structural_units su ON p.unit_id = su.unit_id
-        WHERE p.provision_type = 'article'
+        WHERE p.provision_type='article'
+          AND p.status!='omitted'
           AND CAST(p.provision_number AS UNSIGNED) BETWEEN %s AND %s
         ORDER BY CAST(p.provision_number AS UNSIGNED)
     """, (start, end))
 
     rows = cur.fetchall()
     cur.close()
-    return rows
+
+    return [normalize_provision(r) for r in rows]
 
 
-# ---------------- PART ----------------
+# ---------------- PART COUNT ----------------
 
 def count_articles_in_part(part_no: int):
     roman = part_to_roman(part_no)
@@ -85,6 +90,8 @@ def count_articles_in_part(part_no: int):
     return c
 
 
+# ---------------- PART LIST ----------------
+
 def list_articles_in_part(part_no: int):
     roman = part_to_roman(part_no)
     if not roman:
@@ -98,10 +105,13 @@ def list_articles_in_part(part_no: int):
             p.provision_number,
             p.provision_title,
             p.full_text,
-            p.status
+            p.status,
+            su.unit_number,
+            su.unit_title
         FROM provisions p
         JOIN structural_units su ON p.unit_id = su.unit_id
         WHERE p.provision_type='article'
+          AND p.status!='omitted'
           AND su.unit_type='part'
           AND su.unit_number LIKE %s
         ORDER BY CAST(p.provision_number AS UNSIGNED)
@@ -109,4 +119,5 @@ def list_articles_in_part(part_no: int):
 
     rows = cur.fetchall()
     cur.close()
-    return rows
+
+    return [normalize_provision(r) for r in rows]
