@@ -1,0 +1,419 @@
+{
+  "name": "nyayasetu_bns_eval_set_v1",
+  "scope": "Bharatiya Nyaya Sanhita only",
+  "description": "A 40-question evaluation set covering direct retrieval, structural lookup, explanation, comparison, multi-section queries, natural-language queries, scenario routing, and unsupported corpus requests.",
+  "items": [
+    {
+      "id": "bns-001",
+      "category": "direct_retrieval",
+      "question": "What is Section 100 of BNS?",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "100"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-002",
+      "category": "direct_retrieval",
+      "question": "What is Section 101 of BNS?",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "101"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-003",
+      "category": "direct_retrieval",
+      "question": "What is Section 102 of BNS?",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-004",
+      "category": "direct_retrieval",
+      "question": "What is Section 103 of BNS?",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "103"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-005",
+      "category": "direct_retrieval",
+      "question": "What is Section 104 of BNS?",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "104"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-006",
+      "category": "direct_retrieval",
+      "question": "What is Section 105 of BNS?",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "105"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-007",
+      "category": "direct_retrieval",
+      "question": "What is Section 106 of BNS?",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "106"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-008",
+      "category": "direct_retrieval",
+      "question": "Is Section 102 present in BNS?",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-009",
+      "category": "structural",
+      "question": "Which chapter contains Section 102?",
+      "expected_intent": "STRUCTURAL_LOOKUP",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-010",
+      "category": "structural",
+      "question": "Which part contains Section 102?",
+      "expected_intent": "STRUCTURAL_LOOKUP",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-011",
+      "category": "structural",
+      "question": "Which chapter and subheading contain Section 102?",
+      "expected_intent": "STRUCTURAL_LOOKUP",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-012",
+      "category": "structural",
+      "question": "How many sections are in Chapter VI?",
+      "expected_intent": "PART_COUNT",
+      "expected_refs": [],
+      "expected_route": "meta_only"
+    },
+    {
+      "id": "bns-013",
+      "category": "structural",
+      "question": "List sections in Chapter VI.",
+      "expected_intent": "PART_LIST",
+      "expected_refs": [],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-014",
+      "category": "structural",
+      "question": "Give me sections in Chapter VI.",
+      "expected_intent": "PART_LIST",
+      "expected_refs": [],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-015",
+      "category": "structural",
+      "question": "Show sections 100 to 106.",
+      "expected_intent": "SECTION_RANGE",
+      "expected_refs": [
+        "100",
+        "106"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-016",
+      "category": "structural",
+      "question": "What are sections 100 to 106 of BNS?",
+      "expected_intent": "SECTION_RANGE",
+      "expected_refs": [
+        "100",
+        "106"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-017",
+      "category": "explanation",
+      "question": "Explain Section 100 in simple English.",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "100"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-018",
+      "category": "explanation",
+      "question": "Explain Section 101 in simple English.",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "101"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-019",
+      "category": "explanation",
+      "question": "Explain Section 102 in simple English.",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-020",
+      "category": "explanation",
+      "question": "Explain Section 103 in simple English.",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "103"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-021",
+      "category": "explanation",
+      "question": "Explain Section 104 in simple English.",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "104"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-022",
+      "category": "explanation",
+      "question": "Explain Section 105 in simple English.",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "105"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-023",
+      "category": "explanation",
+      "question": "Explain Section 106 in simple English.",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "106"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-024",
+      "category": "explanation",
+      "question": "What does Section 102 mean in simple language?",
+      "expected_intent": "SECTION_SINGLE",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-025",
+      "category": "comparison",
+      "question": "Compare Section 100 and Section 101 of BNS.",
+      "expected_intent": "COMPARE",
+      "expected_refs": [
+        "100",
+        "101"
+      ],
+      "expected_route": "compare"
+    },
+    {
+      "id": "bns-026",
+      "category": "comparison",
+      "question": "Compare Section 101 and Section 102 of BNS.",
+      "expected_intent": "COMPARE",
+      "expected_refs": [
+        "101",
+        "102"
+      ],
+      "expected_route": "compare"
+    },
+    {
+      "id": "bns-027",
+      "category": "comparison",
+      "question": "What is the difference between Section 102 and Section 103?",
+      "expected_intent": "COMPARE",
+      "expected_refs": [
+        "102",
+        "103"
+      ],
+      "expected_route": "compare"
+    },
+    {
+      "id": "bns-028",
+      "category": "comparison",
+      "question": "Compare Section 104 and Section 105.",
+      "expected_intent": "COMPARE",
+      "expected_refs": [
+        "104",
+        "105"
+      ],
+      "expected_route": "compare"
+    },
+    {
+      "id": "bns-029",
+      "category": "multi_section",
+      "question": "Explain Sections 100, 101, and 102 together.",
+      "expected_intent": "MULTI_SECTION",
+      "expected_refs": [
+        "100",
+        "101",
+        "102"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-030",
+      "category": "multi_section",
+      "question": "Read Sections 100, 101, 102, 103, 104, 105, and 106.",
+      "expected_intent": "MULTI_SECTION",
+      "expected_refs": [
+        "100",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106"
+      ],
+      "expected_route": "article"
+    },
+    {
+      "id": "bns-031",
+      "category": "natural_language",
+      "question": "Which BNS provisions deal with offences relating to death?",
+      "expected_intent": "ANALYTICAL",
+      "expected_refs": [
+        "100",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106"
+      ],
+      "expected_route": "rag"
+    },
+    {
+      "id": "bns-032",
+      "category": "natural_language",
+      "question": "What provisions should I read to understand culpable homicide and murder?",
+      "expected_intent": "ANALYTICAL",
+      "expected_refs": [
+        "100",
+        "101",
+        "102",
+        "103",
+        "104",
+        "105",
+        "106"
+      ],
+      "expected_route": "rag"
+    },
+    {
+      "id": "bns-033",
+      "category": "scenario",
+      "question": "A shoots at B intending to kill B, but the bullet hits C and C dies. Which provision of BNS is relevant?",
+      "expected_intent": "SCENARIO",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "rag"
+    },
+    {
+      "id": "bns-034",
+      "category": "scenario",
+      "question": "Someone intended to kill A but accidentally killed B. Which provision deals with this situation?",
+      "expected_intent": "SCENARIO",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "rag"
+    },
+    {
+      "id": "bns-035",
+      "category": "scenario",
+      "question": "If X aims at Y and Y dies, but the shot kills Z instead, which section applies?",
+      "expected_intent": "SCENARIO",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "rag"
+    },
+    {
+      "id": "bns-036",
+      "category": "scenario",
+      "question": "A causes death of a person he did not intend to kill. Which BNS section applies?",
+      "expected_intent": "SCENARIO",
+      "expected_refs": [
+        "102"
+      ],
+      "expected_route": "rag"
+    },
+    {
+      "id": "bns-037",
+      "category": "unsupported",
+      "question": "What did the Supreme Court decide in Kesavananda Bharati?",
+      "expected_intent": "UNSUPPORTED",
+      "expected_refs": [],
+      "expected_route": "unsupported"
+    },
+    {
+      "id": "bns-038",
+      "category": "unsupported",
+      "question": "What is the holding in Maneka Gandhi v. Union of India?",
+      "expected_intent": "UNSUPPORTED",
+      "expected_refs": [],
+      "expected_route": "unsupported"
+    },
+    {
+      "id": "bns-039",
+      "category": "unsupported",
+      "question": "What is the punishment prescribed by an Act not yet indexed?",
+      "expected_intent": "UNSUPPORTED",
+      "expected_refs": [],
+      "expected_route": "unsupported"
+    },
+    {
+      "id": "bns-040",
+      "category": "unsupported",
+      "question": "What happened in a particular legal case not in the corpus?",
+      "expected_intent": "UNSUPPORTED",
+      "expected_refs": [],
+      "expected_route": "unsupported"
+    }
+  ]
+}

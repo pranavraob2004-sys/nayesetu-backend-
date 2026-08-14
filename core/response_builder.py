@@ -1,16 +1,16 @@
 def article_block(art: dict) -> str:
     part = (
-        f"Part {art['unit_number']} – {art['unit_title']}"
-        if art.get("unit_number") else "Part: Not specified"
+        f"Unit {art['unit_number']} – {art['unit_title']}"
+        if art.get("unit_number") else "Unit: Not specified"
     )
 
     return f"""
-[ARTICLE]
-Article {art['provision_number']}
+[PROVISION]
+Provision {art['provision_number']}
 {art['provision_title']}
 {part}
 Status: {art.get('status', 'active').capitalize()}
-[/ARTICLE]
+[/PROVISION]
 
 [FULL_TEXT]
 {art['full_text']}

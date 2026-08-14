@@ -1,0 +1,11 @@
+.git
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+crawl_output
+embedding/*.faiss
+embedding/*.json
+node_modules
+.DS_Store

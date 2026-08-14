@@ -1,3 +1,5 @@
+from typing import Optional
+
 from db import get_db
 from rag.normalizer import normalize_provision
 
@@ -12,24 +14,36 @@ def part_to_roman(n: int):
 
 # ---------------- ARTICLE ----------------
 
-def get_article(article_no: str):
+def get_article(article_no: str, document_short_name: Optional[str] = None):
     db = get_db()
     cur = db.cursor(dictionary=True)
 
+    params = [article_no]
+    doc_clause = ""
+    if document_short_name:
+        doc_clause = " AND d.short_name = %s"
+        params.append(document_short_name)
+
     cur.execute("""
         SELECT
+            d.document_id,
+            d.short_name AS document_short_name,
+            d.title AS document_title,
             p.provision_number,
             p.provision_title,
-            p.full_text,
+            p.provision_text AS full_text,
             p.status,
             su.unit_number,
-            su.unit_title
+            su.unit_title,
+            su.unit_summary
         FROM provisions p
+        JOIN documents d ON p.document_id = d.document_id
         LEFT JOIN structural_units su ON p.unit_id = su.unit_id
-        WHERE p.provision_type='article'
+        WHERE p.provision_type='section'
           AND p.provision_number = %s
+          """ + doc_clause + """
         LIMIT 1
-    """, (article_no,))
+    """, tuple(params))
 
     row = cur.fetchone()
     cur.close()
@@ -39,25 +53,37 @@ def get_article(article_no: str):
 
 # ---------------- RANGE ----------------
 
-def get_article_range(start: int, end: int):
+def get_article_range(start: int, end: int, document_short_name: Optional[str] = None):
     db = get_db()
     cur = db.cursor(dictionary=True)
 
+    params = [start, end]
+    doc_clause = ""
+    if document_short_name:
+        doc_clause = " AND d.short_name = %s"
+        params.append(document_short_name)
+
     cur.execute("""
         SELECT
+            d.document_id,
+            d.short_name AS document_short_name,
+            d.title AS document_title,
             p.provision_number,
             p.provision_title,
-            p.full_text,
+            p.provision_text AS full_text,
             p.status,
             su.unit_number,
-            su.unit_title
+            su.unit_title,
+            su.unit_summary
         FROM provisions p
+        JOIN documents d ON p.document_id = d.document_id
         JOIN structural_units su ON p.unit_id = su.unit_id
-        WHERE p.provision_type='article'
+        WHERE p.provision_type='section'
           AND p.status!='omitted'
           AND CAST(p.provision_number AS UNSIGNED) BETWEEN %s AND %s
+          """ + doc_clause + """
         ORDER BY CAST(p.provision_number AS UNSIGNED)
-    """, (start, end))
+    """, tuple(params))
 
     rows = cur.fetchall()
     cur.close()
@@ -67,7 +93,7 @@ def get_article_range(start: int, end: int):
 
 # ---------------- PART COUNT ----------------
 
-def count_articles_in_part(part_no: int):
+def count_articles_in_part(part_no: int, document_short_name: Optional[str] = None):
     roman = part_to_roman(part_no)
     if not roman:
         return 0
@@ -75,15 +101,23 @@ def count_articles_in_part(part_no: int):
     db = get_db()
     cur = db.cursor()
 
+    params = [roman + "%"]
+    doc_clause = ""
+    if document_short_name:
+        doc_clause = " AND d.short_name = %s"
+        params.append(document_short_name)
+
     cur.execute("""
         SELECT COUNT(*)
         FROM provisions p
+        JOIN documents d ON p.document_id = d.document_id
         JOIN structural_units su ON p.unit_id = su.unit_id
-        WHERE p.provision_type='article'
+        WHERE p.provision_type='section'
           AND p.status!='omitted'
-          AND su.unit_type='part'
+          AND su.unit_type='chapter'
           AND su.unit_number LIKE %s
-    """, (roman + "%",))
+          """ + doc_clause + """
+    """, tuple(params))
 
     c = cur.fetchone()[0]
     cur.close()
@@ -92,7 +126,7 @@ def count_articles_in_part(part_no: int):
 
 # ---------------- PART LIST ----------------
 
-def list_articles_in_part(part_no: int):
+def list_articles_in_part(part_no: int, document_short_name: Optional[str] = None):
     roman = part_to_roman(part_no)
     if not roman:
         return []
@@ -100,22 +134,34 @@ def list_articles_in_part(part_no: int):
     db = get_db()
     cur = db.cursor(dictionary=True)
 
+    params = [roman + "%"]
+    doc_clause = ""
+    if document_short_name:
+        doc_clause = " AND d.short_name = %s"
+        params.append(document_short_name)
+
     cur.execute("""
         SELECT
+            d.document_id,
+            d.short_name AS document_short_name,
+            d.title AS document_title,
             p.provision_number,
             p.provision_title,
-            p.full_text,
+            p.provision_text AS full_text,
             p.status,
             su.unit_number,
-            su.unit_title
+            su.unit_title,
+            su.unit_summary
         FROM provisions p
+        JOIN documents d ON p.document_id = d.document_id
         JOIN structural_units su ON p.unit_id = su.unit_id
-        WHERE p.provision_type='article'
+        WHERE p.provision_type='section'
           AND p.status!='omitted'
-          AND su.unit_type='part'
+          AND su.unit_type='chapter'
           AND su.unit_number LIKE %s
+          """ + doc_clause + """
         ORDER BY CAST(p.provision_number AS UNSIGNED)
-    """, (roman + "%",))
+    """, tuple(params))
 
     rows = cur.fetchall()
     cur.close()
