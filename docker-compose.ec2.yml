@@ -26,17 +26,11 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
 
-  ollama:
-    image: ollama/ollama:latest
-    restart: unless-stopped
-    volumes:
-      - ollama_data:/root/.ollama
-
-  backend:
+  worker:
     build:
       context: .
       dockerfile: Dockerfile
-    restart: unless-stopped
+    restart: "no"
     env_file:
       - .env
     environment:
@@ -45,33 +39,16 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
-      HOST: 0.0.0.0
-      PORT: 5001
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ${QDRANT_API_KEY}
       QDRANT_COLLECTION: ${QDRANT_COLLECTION:-navsetu_provisions}
-      OLLAMA_URL: http://ollama:11434/api/generate
-      OLLAMA_MODEL: ${OLLAMA_MODEL:-mistral}
-    command: ["gunicorn", "-b", "0.0.0.0:5001", "--workers", "2", "--timeout", "180", "wsgi:app"]
     depends_on:
       mysql:
         condition: service_healthy
       qdrant:
         condition: service_started
-      ollama:
-        condition: service_started
-
-  frontend:
-    build:
-      context: ../nayesetu-front-
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    depends_on:
-      - backend
-    ports:
-      - "80:80"
+    command: ["python", "-c", "print('worker ready')"]
 
 volumes:
   mysql_data:
   qdrant_data:
-  ollama_data:

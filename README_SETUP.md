@@ -101,23 +101,22 @@ When `QDRANT_URL` is set, `python embedding/build_index.py` will sync the provis
 
 When we expand beyond BNS and BNSS, the same schema supports more statutes without changing the table design. The next step is to add a multi-document crawl manifest, crawl each supported act, then rebuild embeddings and FAISS from the stored rows.
 
-## EC2 deployment
+## EC2 deployment for data services
 
-If you want the full stack on one AWS EC2 instance, clone the backend and frontend repos side by side:
+If you want AWS EC2 to host only the crawler database and vector store, clone the backend repo on EC2:
 
 ```bash
 mkdir -p /opt/nayasetu
 cd /opt/nayasetu
 git clone <backend-repo-url> backend
-git clone <frontend-repo-url> nayesetu-front-
 cd backend
 cp .env.example .env
 ```
 
-Then set the EC2 `.env` values for MySQL and Qdrant, and bring the stack up:
+Then set the EC2 `.env` values for MySQL and Qdrant, and bring the data stack up:
 
 ```bash
-docker compose -f docker-compose.ec2.yml up -d --build
+docker compose -f docker-compose.ec2.yml up -d --build mysql qdrant
 ```
 
 To load the clean schema into the MySQL container:
@@ -126,19 +125,23 @@ To load the clean schema into the MySQL container:
 docker compose -f docker-compose.ec2.yml exec -T mysql sh -lc 'mysql -uroot -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"' < schema_clean.sql
 ```
 
-To run crawls and build embeddings on EC2:
+To run crawls and build embeddings on EC2, use the worker container:
 
 ```bash
-docker compose -f docker-compose.ec2.yml run --rm backend python scripts/crawl_bns.py
-docker compose -f docker-compose.ec2.yml run --rm backend python scripts/crawl_bnss.py
-docker compose -f docker-compose.ec2.yml run --rm backend python embedding/build_index.py
+docker compose -f docker-compose.ec2.yml run --rm worker python scripts/crawl_bns.py
+docker compose -f docker-compose.ec2.yml run --rm worker python scripts/crawl_bnss.py
+docker compose -f docker-compose.ec2.yml run --rm worker python embedding/build_index.py
 ```
 
-The frontend container serves the app on port 80 and proxies `/api` to the backend container, so the browser can use the EC2 host directly without hardcoded `localhost` URLs.
+This setup keeps EC2 light:
+- MySQL stores the canonical legal corpus
+- Qdrant stores embeddings and metadata
+- crawler jobs run only when you launch the worker container
+- your actual web app can stay on your laptop or another machine and point to the EC2 data services
 
 ## GitHub Actions deploy
 
-The repo now includes a GitHub Actions workflow at [backend/.github/workflows/deploy.yml](/Users/pranavsantoshrao/Navsetu/backend/.github/workflows/deploy.yml), and the frontend repo should have the same workflow file at [nayesetu-front-/.github/workflows/deploy.yml](/Users/pranavsantoshrao/Navsetu/nayesetu-front-/.github/workflows/deploy.yml).
+The repo now includes a GitHub Actions workflow at [backend/.github/workflows/deploy.yml](/Users/pranavsantoshrao/Navsetu/backend/.github/workflows/deploy.yml).
 
 Required GitHub secrets:
 
@@ -147,13 +150,12 @@ Required GitHub secrets:
 - `EC2_SSH_KEY`
 - `EC2_SSH_PORT` optional, defaults to `22`
 - `EC2_BACKEND_DIR` optional, defaults to `/opt/nayasetu/backend`
-- `EC2_FRONTEND_DIR` optional, defaults to `/opt/nayasetu/nayesetu-front-`
 - `EC2_COMPOSE_FILE` optional, defaults to `docker-compose.ec2.yml`
 
 One-time EC2 setup:
 
-- Create the backend and frontend directories on EC2.
-- Clone both private repos once on EC2.
-- Give EC2 Git access to both private repos with a deploy key or machine user key.
+- Create the backend directory on EC2.
+- Clone the private backend repo once on EC2.
+- Give EC2 Git access to the backend repo with a deploy key or machine user key.
 
 After that, every push to `main` will SSH into EC2, pull the latest code, and restart the stack.
